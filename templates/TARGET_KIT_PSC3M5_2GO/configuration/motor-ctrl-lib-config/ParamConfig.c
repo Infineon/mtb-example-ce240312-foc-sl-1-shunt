@@ -30,7 +30,6 @@
 * of such system or application assumes all risk of such use and in doing
 * so agrees to indemnify Cypress against all liability.
 *******************************************************************************/
-
 #include "ParamConfig.h"
 
 #if defined(MOTOR_CTRL_USE_GUI_GENERATED_PARAM)
@@ -123,6 +122,9 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->sys.analog.shunt.single_shunt.adc_t_min = ADC_CS_SS_MIN_SEGMENT_TIME; // [sec]
     params_ptr->sys.analog.shunt.single_shunt.ki = MOTOR_CTRL_SS_HMOD_KI; // [#]
     params_ptr->sys.analog.shunt.single_shunt.adc_t_sh_delay =MOTOR_CTRL_SS_PS_SH_DELAY; //[sec]
+    params_ptr->sys.analog.shunt.leg_shunt.adc_t_sample_delay = MOTOR_CTRL_LS_SAMPLE_DELAY;
+    params_ptr->sys.analog.shunt.single_shunt.low_noise_to_phase_shift_thres = MOTOR_CTRL_LOWNOISE_TO_PHASESHIFT_THRES;
+    params_ptr->sys.analog.shunt.single_shunt.phase_shift_to_low_noise_thres = MOTOR_CTRL_PHASESHIFT_TO_LOWNOISE_THRES;
     
     params_ptr->sys.analog.shunt.res = ADC_CS_SHUNT_RES; // [Ohm]
     params_ptr->sys.analog.shunt.cs_settle_raio = ADC_CS_SETTLE_RATIO;
@@ -138,6 +140,7 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     // Rate Limiter Parameters:
     params_ptr->sys.rate_lim.w_cmd.elec = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_SPEED_CMD_RATE)), MOTOR_POLE); // [(Ra/sec-elec)/sec]
     params_ptr->sys.rate_lim.w_ol_cmd.elec = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_SPEED_CMD_RATE_OPEN_LOOP)), MOTOR_POLE); // [(Ra/sec-elec)/sec]
+    params_ptr->sys.rate_lim.w_hfi_cmd.elec = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_SPEED_CMD_RATE_HFI)), MOTOR_POLE); // [(Ra/sec-elec)/sec]
 #if defined(CTRL_METHOD_RFO) || defined(CTRL_METHOD_TBC)
     params_ptr->sys.rate_lim.i_cmd = MOTOR_CTRL_CURRENT_CMD_RATE; // [A/sec]
 #elif defined(CTRL_METHOD_SFO)
@@ -145,6 +148,7 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
 #endif
 #if defined(CTRL_METHOD_RFO)
     params_ptr->sys.rate_lim.p_cmd =  DEG_TO_RAD(MOTOR_CTRL_POSITION_CMD_RATE);  //[Ra/sec] 
+    params_ptr->sys.rate_lim.vq_cmd = MOTOR_CTRL_VQ_CMD_RATE; // [Vpk/sec]
 #endif
     // Fault Parameters:
     params_ptr->sys.faults.oc_thresh = PERC_TO_NORM(MOTOR_CTRL_OVER_CURRENT_THRESH); // [%]
@@ -157,8 +161,21 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
      
     params_ptr->sys.faults.watchdog_time = 1000; // [ms]
     
-    params_ptr->sys.faults.phase_loss.tau = MOTOR_CTLR_FAULT_PHASE_LOSS_TIME;//[sec]   
-    params_ptr->sys.faults.phase_loss.zero_current_thres = MOTOR_CTLR_FAULT_PHASE_LOSS_MIN_CURRENT; //[A]
+    params_ptr->sys.faults.phase_loss.tau = MOTOR_CTRL_FAULT_PHASE_LOSS_TIME;//[sec]
+    params_ptr->sys.faults.phase_loss.zero_current_thres = MOTOR_CTRL_FAULT_PHASE_LOSS_MIN_CURRENT; //[A]
+#if defined(CTRL_METHOD_RFO) || defined(CTRL_METHOD_SFO)
+    params_ptr->sys.faults.flux_max_thresh = MOTOR_CTRL_FLUX_MAX_THRESH;
+    params_ptr->sys.faults.flux_min_thresh = MOTOR_CTRL_FLUX_MIN_THRESH;
+    params_ptr->sys.faults.flux_fault_time = MOTOR_CTRL_FLUX_FAULT_TIME;
+#endif
+#if defined(CTRL_METHOD_RFO)
+    params_ptr->sys.faults.stall_detection.stall_coefficient = MOTOR_CTRL_STALL_COEFFICIENT;
+    params_ptr->sys.faults.stall_detection.filt = TAU_TO_RADSEC(MOTOR_CTRL_STALL_FILT_TAU);
+    params_ptr->sys.faults.stall_detection.stall_current = MOTOR_CTRL_STALL_CURRENT;
+    params_ptr->sys.faults.stall_detection.threshold_time = MOTOR_CTRL_STALL_FAULT_TIME;
+#endif
+    params_ptr->sys.faults.offset_curr_min_limit = MOTOR_OFFSET_CURR_MIN;
+    params_ptr->sys.faults.offset_curr_max_limit = MOTOR_OFFSET_CURR_MAX;
     
 
     // Command Parameters:
@@ -229,6 +246,7 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->filt.spd_ar_wz[1] = INFINITY; // [Ra/sec]
     params_ptr->filt.acc_w0 = HZ_TO_RADSEC(1.0f); // [Ra/sec]
     params_ptr->filt.trq_w0 = HZ_TO_RADSEC(MOTOR_CTRL_TORQUE_FILT_BW); // [Ra/sec]
+    params_ptr->filt.pow_w0 = HZ_TO_RADSEC(MOTOR_CTRL_POWER_FILT_BW); // [Ra/sec]
 
     // Control Mode:
     params_ptr->ctrl.mode = MOTOR_CTRL_CTRL_MODE; // [#]
@@ -282,6 +300,9 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->ctrl.volt.v_to_f_ratio = MOTOR_CTRL_VOLT_VF_RATIO; // [Vpk/(Ra/sec-elec)]
     params_ptr->ctrl.volt.mod_method = MOTOR_CTRL_VOLT_MOD_SCHEME;
     params_ptr->ctrl.volt.five_seg.en = MOTOR_CTRL_FIVE_SEG_MOD; //5-segment enable
+    params_ptr->ctrl.volt.five_seg.mode = MOTOR_CTRL_FIVE_SEG_MOD_SELECTION;
+    params_ptr->ctrl.volt.five_seg.active_w.elec = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_FIVE_SEG_ACT_SPEED_RPM)), MOTOR_POLE);
+    params_ptr->ctrl.volt.five_seg.inactive_w.elec = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_FIVE_SEG_INACT_SPEED_RPM)), MOTOR_POLE);
     params_ptr->ctrl.volt.five_seg.active_mi = PERC_TO_NORM(MOTOR_CTRL_FIVE_SEG_MOD_ACT_THRESH); //mi = Vpeak/(2*vdc/3)
     params_ptr->ctrl.volt.five_seg.inactive_mi = PERC_TO_NORM(MOTOR_CTRL_FIVE_SEG_MOD_INACT_THRESH);
     params_ptr->ctrl.volt.five_seg.w0_filt = HZ_TO_RADSEC(1.0f);
@@ -293,6 +314,10 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->ctrl.flux_weaken.vdc_coeff = LINE_TO_PHASE(MOTOR_CTRL_FLUX_WEAKEN_VOLT_MARGIN); // [#]
 #if defined(CTRL_METHOD_RFO)
     params_ptr->ctrl.flux_weaken.bw = HZ_TO_RADSEC(MOTOR_CTRL_FLUX_WEAKEN_BW); // [Ra/sec], at least 0.5 dec below current loop's bandwidth
+    if (params_ptr->ctrl.mode == Vq_Mode_FOC_Sensorless_Volt_Startup)
+    {
+        params_ptr->ctrl.flux_weaken.en = MOTOR_CTRL_FLUX_WEAKEN_VQ;
+    }
 #endif
 
     // Align (Pre-Positioning) Parameters:
@@ -308,6 +333,7 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->ctrl.high_freq_inj.w_h = HZ_TO_RADSEC(MOTOR_CTRL_HFI_INJECT_FREQ); // [Ra/sec], excitation freqeuncy, must be less than fs0/8
     params_ptr->ctrl.high_freq_inj.sine.w_sep = HZ_TO_RADSEC(MOTOR_CTRL_HFI_SEPARATION_FREQ); // [Ra/sec], separation freqeuncy
     params_ptr->ctrl.high_freq_inj.pll.w0 = HZ_TO_RADSEC(60.0f); // [Ra/sec]
+    params_ptr->ctrl.high_freq_inj.saliency_th_offset = DEG_TO_RAD(0.0f);
 
     // Profiler Parameters (needs high fs0 & fpwm e.g. fs0=30kHz, fpwm=60kHz):
     params_ptr->profiler.overwrite = MOTOR_CTRL_PROFILER_PARAM_OVERWRITE; // []
@@ -319,6 +345,7 @@ void PARAMS_InitManual(PARAMS_t* params_ptr)
     params_ptr->profiler.w_cmd_elec.max = MECH_TO_ELEC(HZ_TO_RADSEC(RPM_TO_HZ(MOTOR_CTRL_PROFILER_SPEED_CMD_MAX)), MOTOR_POLE); // [Ra/sec-elec]
     params_ptr->profiler.time_rot_lock = MOTOR_CTRL_PROFILER_ROTOR_LOCK_TIME; // [sec]
     params_ptr->profiler.time_spd = MOTOR_CTRL_PROFILER_FLUX_EST_TIME; // [sec]
+    params_ptr->profiler.rate_lim_ramp_down = params_ptr->sys.rate_lim.w_cmd.elec * 0.5f;
 
 #elif defined(CTRL_METHOD_TBC)
     params_ptr->ctrl.tbc.mode = MOTOR_CTRL_TBC_MODE;

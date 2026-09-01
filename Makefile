@@ -89,10 +89,8 @@ DEFINES+=$(CTRL)
 # Number motor driver suppored varies on target deviced  
 DEFINES+=MOTOR_CTRL_NO_OF_MOTOR=0x01
 
-# Configure number of oscilloscope channels in the "Motor Suite"
-#
-# Supported values : 0 - 8, value 0 will disabled oscilloscope 
-DEFINES+=MOTOR_CTRL_NO_OF_SCOPE_CHANNELS=0x4
+# The oscilloscope channel count is configured by the mtb-oscilloscope middleware
+# in imports/mtb-oscilloscope/mtb_oscilloscope_cfg.h.
 # Enable follwoing add-on function by remove "MOTOR_CTRL_DISABLE_ADDON_FEATURES" definition
 # 
 # Motor phase U,V and W voltage measurement; only used in "Dyno" mode
@@ -146,6 +144,10 @@ VFP_SELECT=hardfp
 ifeq ($(TOOLCHAIN),GCC_ARM)
 CFLAGS=-Ofast
 CFLAGS+=-Wno-maybe-uninitialized    # This is getting rid of compiler warning when compiling PDL source file cyhal_spi.c
+
+# Suppress cosmetic RWX LOAD segment warning from newer binutils; BSP linker
+# scripts combine code/data in one PT_LOAD without per-section PHDRS.
+LDFLAGS+=-Wl,--no-warn-rwx-segments
 endif
 
 # Additional / custom C++ compiler flags.

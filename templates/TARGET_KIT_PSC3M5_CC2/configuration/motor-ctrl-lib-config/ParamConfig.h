@@ -82,10 +82,14 @@
 
 
 #define MOTOR_CTRL_SS_MEAS_TYPE                   (Phase_Shift)                /*   Hyb_Mod =  0U, Hybrid modulation; Phase_Shift = 1U Phase Shift modulation*/  
+#define MOTOR_CTRL_LS_SAMPLE_DELAY                (0.0f)
+#define MOTOR_CTRL_LOWNOISE_TO_PHASESHIFT_THRES   (0.5f)
+#define MOTOR_CTRL_PHASESHIFT_TO_LOWNOISE_THRES   (0.35f)
 
 /*********Rate Limiters*********/
 #define MOTOR_CTRL_SPEED_CMD_RATE                  (1000.0f)                    /*[RPM/sec], Speed command rate*/
 #define MOTOR_CTRL_SPEED_CMD_RATE_OPEN_LOOP        (1000.0f)                    /*[RPM/sec], Speed command rate during open loop state (Voltage OL and current OL)*/
+#define MOTOR_CTRL_SPEED_CMD_RATE_HFI              (250.0f)                     /*[RPM/sec], Speed command rate while HFI is active*/
 #if defined(CTRL_METHOD_RFO) || defined(CTRL_METHOD_TBC)
 #define MOTOR_CTRL_CURRENT_CMD_RATE                (10.0f*MOTOR_CURRENT_PEAK)   /*[A/sec], Current command rate*/
 #elif defined(CTRL_METHOD_SFO)
@@ -100,8 +104,18 @@
 #define MOTOR_CTRL_VDC_DEBOUNCE_TIME               (0.3f)                       /*[sec], VDC fault detection debouncing time*/
 #define MOTOR_CTRL_OVER_TEMP_THRESH                (90.0f)                      /*[Celsius], over temperature fault threshold*/
 
-#define MOTOR_CTLR_FAULT_PHASE_LOSS_TIME            (1.0f)                      /*[sec],phase loss time detection constant*/
-#define MOTOR_CTLR_FAULT_PHASE_LOSS_MIN_CURRENT     (0.001f)                    /*[A],phase loss detection minimum current threshold*/
+#define MOTOR_CTRL_FLUX_MAX_THRESH                 (MOTOR_I_AM * 1.5f)          /*[Wb], rotor flux over-fault threshold*/
+#define MOTOR_CTRL_FLUX_MIN_THRESH                 (MOTOR_I_AM * 0.3f)          /*[Wb], rotor flux under-fault threshold*/
+#define MOTOR_CTRL_FLUX_FAULT_TIME                 (1.0f)                       /*[sec], rotor flux fault debounce time*/
+#define MOTOR_CTRL_STALL_COEFFICIENT               (0.5f)                       /*[#], stall detection voltage margin coefficient*/
+#define MOTOR_CTRL_STALL_FILT_TAU                  (0.001f)                     /*[sec], stall detection filter time constant*/
+#define MOTOR_CTRL_STALL_CURRENT                   (10.0f)                      /*[A], stall detection minimum current threshold*/
+#define MOTOR_CTRL_STALL_FAULT_TIME                (0.004f)                     /*[sec], stall detection debounce time*/
+#define MOTOR_OFFSET_CURR_MIN                      (1.485f)                     /*[V], minimum voltage offset*/
+#define MOTOR_OFFSET_CURR_MAX                      (1.815f)                     /*[V], maximum voltage offset*/
+
+#define MOTOR_CTRL_FAULT_PHASE_LOSS_TIME            (1.0f)                      /*[sec],phase loss time detection constant*/
+#define MOTOR_CTRL_FAULT_PHASE_LOSS_MIN_CURRENT     (0.001f)                    /*[A],phase loss detection minimum current threshold*/
 
 #define MOTOR_CTRL_FAULT_SHORT_METHOD              (Alternate_Short)            /*During fault switch status, Low_Side_Short = 0U, High_Side_Short = 1U, Alternate_Short = 2U*/
 #define MOTOR_CTRL_MAX_FAULT_CLR_TRIES             (10U)                        /*[], maximum nuumber of fault clear tries*/
@@ -136,6 +150,7 @@
 /*******************************************************************************/
 /*******Filter*******/
 #define MOTOR_CTRL_TORQUE_FILT_BW                  (1.0f)                      /*[Hz], Estimated torque filter bandwidth*/
+#define MOTOR_CTRL_POWER_FILT_BW                   (1.0f)                      /*[Hz], Estimated electrical power filter bandwidth*/
 
 /*********SPEED Anti_Resonant Filter*********/
 #define MOTOR_CTRL_SPEED_AR_FILTER                 (En)                        /*Dis =0, En=1, Enable/disable speed anti-resosant filter*/
@@ -191,6 +206,7 @@
 #define MOTOR_CTRL_POSITION_POLE_SEP_RATIO         (1.001f)                    /*[#], Pole separation ration*/
 #define MOTOR_CTRL_POSITION_FF_COEFF               (100.0f)                    /*[%], Position loop feed-forward coefficient*/ 
 #define MOTOR_CTRL_POSITION_PI_LIMIT                (1000.0f)                  /*[RPM], Position PI  output limit*/
+#define MOTOR_CTRL_VQ_CMD_RATE                     (50.0f)                    /*[Vpk/sec], Vq voltage command slew rate*/
 #endif
 
 /*********Voltage Controller*********/
@@ -204,6 +220,9 @@
 #define MOTOR_CTRL_FIVE_SEG_MOD                    (Dis)                       /*Dis =0, En=1, Enable/disable five segment modulation*/
 #define MOTOR_CTRL_FIVE_SEG_MOD_ACT_THRESH         (10.0f)                     /*[%], Five segment modulation activation threshold*/
 #define MOTOR_CTRL_FIVE_SEG_MOD_INACT_THRESH       (5.0f)                      /*[%], Five segment modulation deactivation threshold*/
+#define MOTOR_CTRL_FIVE_SEG_MOD_SELECTION          (Five_Seg_MI_Based)          /*[0-1], five segment modulation selection*/
+#define MOTOR_CTRL_FIVE_SEG_ACT_SPEED_RPM          (MOTOR_MAX_SPEED * 0.25f)   /*[RPM], activate DPWM above this speed*/
+#define MOTOR_CTRL_FIVE_SEG_INACT_SPEED_RPM        (MOTOR_MAX_SPEED * 0.20f)   /*[RPM], deactivate DPWM below this speed*/
 
 #if defined(CTRL_METHOD_TBC)
 /***********Trapezoidal Commutation***********/
@@ -220,6 +239,7 @@
 #define MOTOR_CTRL_FLUX_WEAKEN_VOLT_MARGIN         (0.8f)                      /*[Hz], Flux weakening voltage margin*/
 #if defined(CTRL_METHOD_RFO)
 #define MOTOR_CTRL_FLUX_WEAKEN_BW                  (3.0f)                      /*[Hz], Flux weakening loop bandwidth*/
+#define MOTOR_CTRL_FLUX_WEAKEN_VQ                  (Dis)                       /*Vq mode flux weakening override*/
 #endif
 /*********Rotor Pre-Alignment*********/
 #define MOTOR_CTRL_ALIGN_TIME                      (1.0f)                      /*[sec], Alignment time*/

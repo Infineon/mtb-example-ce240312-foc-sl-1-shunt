@@ -4,18 +4,19 @@
 This code example demonstrates sensorless 1-shunt Field-Oriented Control (FOC) for a Permanent Magnet Synchronous Motor (PMSM) using Infineon’s PSOC&trade; Control C3 MCU.
 [View this README on GitHub.](https://github.com/Infineon/mtb-example-ce240312-foc-sl-1-shunt)
 
-[Provide feedback on this code example.](https://yourvoice.infineon.com/jfe/form/SV_1NTns53sK2yiljn?Q_EED=eyJVbmlxdWUgRG9jIElkIjoiQ0UyNDAzMTIiLCJTcGVjIE51bWJlciI6IjAwMi00MDMxMiIsIkRvYyBUaXRsZSI6IlBTT0MmdHJhZGU7IENvbnRyb2wgTUNVOiBQTVNNIEZPQyBTTCB3aXRoIDEtc2h1bnQiLCJyaWQiOiJhYmhpc2hlay5wcmFzaGFudEBpbmZpbmVvbi5jb20iLCJEb2MgdmVyc2lvbiI6IjIuMS4wIiwiRG9jIExhbmd1YWdlIjoiRW5nbGlzaCIsIkRvYyBEaXZpc2lvbiI6Ik1DRCIsIkRvYyBCVSI6IklDVyIsIkRvYyBGYW1pbHkiOiJQU09DIn0=)
+[Provide feedback on this code example.](https://yourvoice.infineon.com/jfe/form/SV_1NTns53sK2yiljn?Q_EED=eyJVbmlxdWUgRG9jIElkIjoiQ0UyNDAzMTIiLCJTcGVjIE51bWJlciI6IjAwMi00MDMxMiIsIkRvYyBUaXRsZSI6IlBTT0MmdHJhZGU7IENvbnRyb2wgTUNVOiBQTVNNIEZPQyBTTCB3aXRoIDEtc2h1bnQiLCJyaWQiOiJhYmhpc2hlay5wcmFzaGFudEBpbmZpbmVvbi5jb20iLCJEb2MgdmVyc2lvbiI6IjIuMi4wIiwiRG9jIExhbmd1YWdlIjoiRW5nbGlzaCIsIkRvYyBEaXZpc2lvbiI6Ik1DRCIsIkRvYyBCVSI6IklDVyIsIkRvYyBGYW1pbHkiOiJQU09DIn0=)
 
 
 ## Requirements
 
-- [ModusToolbox&trade;](https://www.infineon.com/modustoolbox) v3.7 or later
+- [ModusToolbox&trade;](https://www.infineon.com/modustoolbox) v3.8 or later
+- ModusToolbox&trade; Motor Suite GUI: 2.10.0 or later
 - Board support package (BSP) minimum required version:
   - KIT_PSC3M5_CC2: 1.0.3
   - KIT_PSC3M5_2GO: 2.0.1
 - Programming language: C
 - Associated parts: All [PSOC&trade; Control C3 MCUs](https://www.infineon.com/products/microcontroller/32-bit-psoc-arm-cortex/32-bit-psoc-control-arm-cortex-m33-mcu)
-- Motor Control Library : v3.2.0 
+- Motor Control Library: v3.3.0
 
 ## Supported toolchains (make variable 'TOOLCHAIN')
 
@@ -25,15 +26,15 @@ This code example demonstrates sensorless 1-shunt Field-Oriented Control (FOC) f
 
 ## Supported kits (make variable 'TARGET')
 
-- [KIT_PSC3M5_CC2 Motor Control Card](https://www.infineon.com/evaluation-board/KIT-PSC3M5-CC2) (`KIT_PSC3M5_CC2`)) – Default value of `TARGET`
-- [KIT_PSC3M5_2GO Compact Motor Control Kit](https://www.infineon.com/KIT_PSC3M5_2GO) (`KIT_PSC3M5_2GO`)
+- [KIT_PSC3M5_CC2 Motor Control Card](https://www.infineon.com/evaluation-board/KIT-PSC3M5-CC2) (`KIT_PSC3M5_CC2`) – Default value of `TARGET`
+- [KIT_PSC3M5_2GO Compact Motor Control Kit](https://www.infineon.com/evaluation-board/KIT-PSC3M5-2GO) (`KIT_PSC3M5_2GO`)
 
 ## Hardware setup
 
-Refer to the respective kit quick start guide for the hardware setup information
+Refer to the respective kit quick start guide for the hardware setup information.
 
--  [KIT_PSC3M5_MC1 PSOC&trade; Control C3M5 Complete System Motor Control Kit](https://www.infineon.com/KIT_PSC3M5_MC1) (`KIT_PSC3M5_MC1`)
--  [KIT_PSC3M5_2GO Compact Motor Control Kit](https://www.infineon.com/KIT_PSC3M5_2GO) (`KIT_PSC3M5_2GO`)
+- [KIT_PSC3M5_MC1 PSOC&trade; Control C3M5 Complete System Motor Control Kit](https://www.infineon.com/evaluation-board/KIT-PSC3M5-MC1) (`KIT_PSC3M5_MC1`)
+- [KIT_PSC3M5_2GO Compact Motor Control Kit](https://www.infineon.com/evaluation-board/KIT-PSC3M5-2GO) (`KIT_PSC3M5_2GO`)
 
 ## Software setup
 
@@ -84,7 +85,7 @@ Use a CLI terminal to invoke the 'project-creator-cli' tool. On Windows, use the
 The following example clones the "[Motor Control PMSM FOC SL with 1-shunt](https://github.com/Infineon/mtb-example-ce240312-foc-sl-1-shunt)" application with the desired name "PmsmFocSL1Shunt" configured for the *KIT_PSC3M5_CC2* BSP into the specified working directory, *C:/mtb_projects*:
 
    ```
-   project-creator-cli --board-id KIT_PSC3M5_CC2 --app-id mtb-example-240312-foc-sl-1-shunt --user-app-name PmsmFocSL1Shunt --target-dir "C:/mtb_projects"
+   project-creator-cli --board-id KIT_PSC3M5_CC2 --app-id mtb-example-ce240312-foc-sl-1-shunt --user-app-name PmsmFocSL1Shunt --target-dir "C:/mtb_projects"
    ```
 
 The 'project-creator-cli' tool has the following arguments:
@@ -326,6 +327,7 @@ Document title: *CE240312* – *Motor Control: PMSM FOC SL with 1-shunt*
  2.0.0   | Updated for motor-ctrl-lib 3.0.0
  2.0.1   | Updated for motor-ctrl-lib 3.1.0
  2.1.0   | Updated as per motor-ctrl-lib 3.2.0, enabled "KIT_PSC3M5_2GO" to demonstrate Pseudo differential
+ 2.2.0   | Updated as per motor-ctrl-lib 3.3.0
 <br>
 
 
