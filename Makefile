@@ -7,8 +7,8 @@
 #
 ################################################################################
 # \copyright
-# Copyright 2018-2024, Cypress Semiconductor Corporation (an Infineon company)
-# SPDX-License-Identifier: Apache-2.0
+# (c) 2018-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG.  SPDX-License-Identifier: Apache-2.0
 # 
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -179,6 +179,15 @@ PREBUILD=
 # Custom post-build commands to run.
 POSTBUILD=
 
+ifneq ($(findstring PSC3M6,$(TARGET)),)
+# motor-ctrl-lib ships its prebuilt archives under OperationalCode/COMPONENT_CAT1B. The PSC3M6 BSP
+# sets DEVICE_COMPONENTS to PSC3M6 only (the PSC3M5 BSP sets "CAT1 CAT1B PSC3"), so that directory
+# would otherwise be filtered out and the archive never reaches the linker.
+COMPONENTS+=CAT1B
+
+# Config file for postbuild sign, relocate and merge operations.
+COMBINE_SIGN_JSON?=configs/signer_combiner.json
+endif
 
 ################################################################################
 # Paths
